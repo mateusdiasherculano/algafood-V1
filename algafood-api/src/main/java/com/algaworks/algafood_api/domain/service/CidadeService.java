@@ -1,6 +1,8 @@
 package com.algaworks.algafood_api.domain.service;
 import com.algaworks.algafood_api.domain.exception.CidadeNaoEncontradaException;
 import com.algaworks.algafood_api.domain.exception.EntidadeEmUsoException;
+import org.springframework.transaction.annotation.Transactional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -27,6 +29,7 @@ public class CidadeService {
         this.estadoService = estadoService;
     }
 
+	@Transactional
     public Cidade salvar(Cidade cidade) {
 		Long estadoId = cidade.getEstado().getId();
 
@@ -37,6 +40,7 @@ public class CidadeService {
 		return cidadeRepository.save(cidade);
 	}
 	
+	@Transactional
 	public void excluir(Long cidadeId) {
 		try {
 			cidadeRepository.deleteById(cidadeId);

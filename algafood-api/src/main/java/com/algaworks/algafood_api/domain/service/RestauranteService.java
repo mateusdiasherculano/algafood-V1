@@ -2,6 +2,8 @@ package com.algaworks.algafood_api.domain.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.algaworks.algafood_api.domain.model.Cozinha;
 import com.algaworks.algafood_api.domain.exception.RestauranteNaoEncontradoException;
 import com.algaworks.algafood_api.domain.model.Restaurante;
@@ -21,6 +23,7 @@ public class RestauranteService {
         this.cozinhaService = cozinhaService;
     }
 
+    @Transactional
     public Restaurante salvar(Restaurante restaurante) {
 		Long cozinhaId = restaurante.getCozinha().getId();
 		
