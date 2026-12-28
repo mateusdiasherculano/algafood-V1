@@ -26,7 +26,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 @RequestMapping(value = "/grupos")
 @RequiredArgsConstructor
 public class GrupoController {
-    
 
     private final GrupoRepository grupoRepository;
 

@@ -15,8 +15,6 @@ import com.algaworks.algafood_api.core.validation.Groups;
 @Setter 
 public class CidadeInput {
 
-    private Long id;
-
     @NotBlank 
     private String nome;
 

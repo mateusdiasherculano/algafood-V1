@@ -5,12 +5,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import com.algaworks.algafood_api.domain.exception.EntidadeEmUsoException;
 import com.algaworks.algafood_api.domain.exception.GrupoNaoEncontradoException;
 import com.algaworks.algafood_api.domain.model.Grupo;
-
-
 
 @Service
 public class GrupoService {
