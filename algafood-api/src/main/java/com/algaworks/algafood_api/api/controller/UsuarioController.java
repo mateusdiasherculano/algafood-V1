@@ -1,6 +1,8 @@
 package com.algaworks.algafood_api.api.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import java.util.List;
 import com.algaworks.algafood_api.api.dto.UsuarioDto;
@@ -13,7 +15,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 import com.algaworks.algafood_api.domain.repository.UsuarioRepository;
-
+import com.algaworks.algafood_api.domain.service.UsuarioService;
+import com.algaworks.algafood_api.api.disassembler.UsuarioInputDisassembler;
+import com.algaworks.algafood_api.domain.model.Usuario;
+import com.algaworks.algafood_api.api.dto.input.SenhaInput;
+import com.algaworks.algafood_api.api.dto.input.UsuarioComSenhaInput;
 
 @RequiredArgsConstructor
 @RestController
@@ -22,45 +28,49 @@ public class UsuarioController {
     
     private final UsuarioRepository usuarioRepository;
 
+    private final UsuarioService usuarioService;
+
     private final UsuarioDtoAssembler usuarioDtoAssembler;
 
-
-    private final UsuarioInput usuarioInput;
-
-    /// repository and service will be added later
+    private final UsuarioInputDisassembler usuarioInputDisassembler;
 
     @GetMapping
     public List<UsuarioDto> listar() {
         return usuarioDtoAssembler.toCollectionDto(usuarioRepository.findAll());
     }
 
-    @GetMapping("/id")
-    public UsuarioDto buscar(@PathVariable Long id) {
-        //Usuario usuario = usuarioRepository.findById(id).orElse(null);
+    @GetMapping("/{usuarioId}")
+    public UsuarioDto buscar(@PathVariable Long usuarioId) {
+        Usuario usuario = usuarioService.buscarOuFalhar(usuarioId);
 
-        return usuarioDtoAssembler.toDto(null);
+        return usuarioDtoAssembler.toDto(usuario);
     }
 
     @PostMapping
-    public UsuarioDto adicionar(@RequestBody String entity) {
+	@ResponseStatus(HttpStatus.CREATED)
+    public UsuarioDto adicionar(@RequestBody @Valid UsuarioComSenhaInput usuarioComSenhaInput) {
 
-        /// implementation will be added later
+        Usuario usuario = usuarioInputDisassembler.toDomainModel(usuarioComSenhaInput);
+        usuario = usuarioService.salvar(usuario);
 
-        return usuarioDtoAssembler.toDto(null);
+        return usuarioDtoAssembler.toDto(usuario);
     }
 
+    @PutMapping("/{usuarioId}")
+    public UsuarioDto atualizarUsuarioDto(@PathVariable Long usuarioId, @RequestBody @Valid UsuarioInput usuarioInput) {
+        Usuario usuarioAtual = usuarioService.buscarOuFalhar(usuarioId);
+        usuarioInputDisassembler.copyToDomainModel(usuarioInput, usuarioAtual);
+        usuarioAtual = usuarioService.salvar(usuarioAtual);
 
-    @PutMapping("/{UsuarioId}")
-    public UsuarioDto atualizarUsuarioDto(@PathVariable Long id, @RequestBody @Valid UsuarioInput usuario) {
-        /// TODO: process usuario update request
+        return usuarioDtoAssembler.toDto(usuarioAtual);
+    }
+
+    @PutMapping("/{usuarioId}/senha")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void alterarSenha(@PathVariable Long usuarioId, @RequestBody @Valid SenhaInput senha) {
+        usuarioService.alterarSenha(usuarioId, senha.getSenhaAtual(), senha.getNovaSenha());
         
-        return usuarioDtoAssembler.toDto(null);
     }
-
-    /*@PutMapping("/{UsuarioId}/senha")
-    public void alterarSenha(@PathVariable Long id, @RequestBody @Valid SenhaInput senha) {
-        /// TODO: process password change request
-    }*/
 
 
     
